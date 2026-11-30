@@ -1,10 +1,13 @@
 import { Hono } from "hono";
 import { SPOTDL_MANIFEST } from "./manifest.js";
 import type { JobStore } from "./job-store.js";
+import type { StatusRow } from "./build-info.js";
 
 export interface ServerDeps {
   token: string;
   jobs: JobStore;
+  /** Build and version rows for the status panel (build-info.ts). */
+  build?: StatusRow[];
 }
 
 /**
@@ -29,7 +32,7 @@ export function createServer(deps: ServerDeps): Hono {
     return next();
   });
 
-  app.get("/addon/v1/status", (c) => c.json([]));
+  app.get("/addon/v1/status", (c) => c.json(deps.build ?? []));
   app.put("/addon/v1/config", (c) => c.body(null, 204));
 
   app.post("/addon/v1/jobs", async (c) => {

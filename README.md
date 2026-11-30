@@ -39,8 +39,19 @@ docker run -d --name spotdl-addon \
   -p 8587:8587 \
   -v /srv/spotdl-addon:/data \
   -e SPOTDL_ADDON_TOKEN=<a-long-random-secret> \
-  ghcr.io/kevinch3/nicotind-spotdl-addon:latest
+  ghcr.io/kevinch3/nicotind-spotdl-addon:edge
 ```
+
+Tags: **`:edge`** is every build of `main` (what NicotinD core runs), **`:release`** is the newest
+`v*` tag from now on, and `:X.Y.Z` holds one. CI rebuilds `:edge` every Monday when PyPI has a newer
+yt-dlp, so YouTube fixes ship without a code change. The yt-dlp inside any image is on its label:
+
+```bash
+docker image inspect ghcr.io/kevinch3/nicotind-spotdl-addon:edge \
+  --format '{{ index .Config.Labels "org.nicotind.ytdlp.version" }}'
+```
+
+`:latest` still follows `main` for compose files that predate these tags, and will be dropped.
 
 Then in NicotinD → **Extensions → Add addon**, register `http://<host>:8587` with the same token.
 

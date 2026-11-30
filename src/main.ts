@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { JobStore } from "./job-store.js";
 import { createServer } from "./server.js";
+import { buildRows, probeVersion } from "./build-info.js";
 import type { SpotdlConfig } from "./resolve.js";
 
 const token = process.env.SPOTDL_ADDON_TOKEN;
@@ -30,7 +31,12 @@ const port = Number(process.env.SPOTDL_ADDON_PORT ?? "8587");
 // in-flight downloads as failed rather than forgetting them (issue #515).
 const dataDir = process.env.SPOTDL_ADDON_DATA_DIR ?? "/data";
 const jobs = new JobStore(stagingBase, config, {}, join(dataDir, "jobs.db"));
-const app = createServer({ token, jobs });
+// spotDL drives the yt-dlp pip installed beside it, whose console script is on PATH.
+const build = buildRows(process.env, {
+  spotdl: probeVersion(process.env.SPOTDL_ADDON_BINARY ?? "spotdl"),
+  ytdlp: probeVersion("yt-dlp"),
+});
+const app = createServer({ token, jobs, build });
 
 console.log(`spotDL addon listening on :${port}`);
 export default { port, fetch: app.fetch };
