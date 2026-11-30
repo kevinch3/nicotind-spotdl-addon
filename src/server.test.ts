@@ -23,7 +23,7 @@ function spawnOneFile() {
   }) as unknown as typeof import("node:child_process").spawn;
 }
 
-function makeApp(spawn = spawnOneFile()) {
+function makeApp(spawn = spawnOneFile(), extra: Partial<Parameters<typeof createServer>[0]> = {}) {
   const stage = join(tmpdir(), `sps-${process.pid}-${Date.now()}`);
   const jobs = new JobStore(
     stage,
@@ -32,7 +32,7 @@ function makeApp(spawn = spawnOneFile()) {
     ":memory:",
     () => {},
   );
-  return createServer({ token: TOKEN, jobs });
+  return createServer({ token: TOKEN, jobs, ...extra });
 }
 
 const auth = { Authorization: `Bearer ${TOKEN}` };
@@ -135,5 +135,13 @@ describe("spotdl addon server", () => {
       headers: auth,
     });
     expect(missing.status).toBe(404);
+  });
+
+  it("serves the build rows on the status panel", async () => {
+    const build = [{ key: "build", label: "Build", value: "79c6d52" }];
+    const res = await makeApp(undefined, { build }).request("/addon/v1/status", {
+      headers: { Authorization: `Bearer ${TOKEN}` },
+    });
+    expect(await res.json()).toEqual(build);
   });
 });

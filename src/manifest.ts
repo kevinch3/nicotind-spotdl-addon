@@ -34,6 +34,11 @@ export const SPOTDL_MANIFEST = {
       type: "password",
     },
   ],
+  statusFields: [
+    { key: "build", label: "Build" },
+    { key: "spotdl", label: "spotDL" },
+    { key: "ytdlp", label: "yt-dlp" },
+  ],
   compliance: {
     disclaimer:
       "spotDL matches Spotify metadata to audio downloaded from YouTube. You are responsible " +
